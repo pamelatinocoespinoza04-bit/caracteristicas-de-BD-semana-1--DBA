@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración de Base de Datos - Organizador Visual Interactivo</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: #131b2e;
+            --card-hover: #1c2844;
+            --accent-blue: #2563eb;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-orange: #f97316;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 30px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            gap: 20px;
+        }
+
+        .badge-course {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+            color: #ffffff;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .header-logo img {
+            max-height: 85px;
+            width: auto;
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.4));
+        }
+
+        .info-panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .info-group h4 {
+            color: var(--accent-cyan);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .info-group p, .info-group ul {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .info-group ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+
+        .task-banner {
+            background: rgba(30, 41, 59, 0.7);
+            border-left: 4px solid var(--accent-pink);
+            padding: 18px 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+
+        nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        nav button {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 14px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.88rem;
+            text-align: center;
+        }
+
+        nav button:hover {
+            background-color: var(--card-hover);
+            color: var(--text-light);
+            border-color: var(--accent-cyan);
+        }
+
+        nav button.active {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .section {
+            display: none;
+            background-color: var(--card-bg);
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            margin-bottom: 10px;
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        .visual-organizer {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card-node {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 22px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card-node::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+        }
+
+        .card-node:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.15);
+        }
+
+        .card-node h3 {
+            color: var(--text-light);
+            font-size: 1.15rem;
+            margin-bottom: 10px;
+        }
+
+        .card-node p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .interactive-diagram-container {
+            background-color: var(--bg-dark);
+            border: 1px dashed var(--accent-cyan);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .diagram-title {
+            font-size: 1rem;
+            color: var(--accent-purple);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .diagram-svg {
+            width: 100%;
+            max-width: 650px;
+            height: auto;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .interactive-node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .interactive-node:hover {
+            filter: brightness(1.3);
+        }
+
+        .example-box {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--accent-purple);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .example-box h4 {
+            color: var(--accent-purple);
+            font-size: 1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .example-box code {
+            display: block;
+            background-color: #050811;
+            padding: 10px 15px;
+            border-radius: 6px;
+            color: var(--accent-cyan);
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            overflow-x: auto;
+        }
+
+        /* Estilos del Evaluador */
+        .quiz-card {
+            background-color: var(--bg-dark);
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .quiz-card p {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+
+        .quiz-option {
+            display: block;
+            width: 100%;
+            padding: 12px 16px;
+            margin: 8px 0;
+            background-color: var(--card-bg);
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.92rem;
+        }
+
+        .quiz-option:hover:not(:disabled) {
+            border-color: var(--accent-cyan);
+            background-color: var(--card-hover);
+        }
+
+        .feedback {
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .score-board {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(139, 92, 246, 0.2));
+            border: 2px solid var(--accent-cyan);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .score-board h3 {
+            font-size: 1.6rem;
+            color: var(--accent-cyan);
+            margin-bottom: 10px;
+        }
+
+        .score-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent-pink);
+            margin: 10px 0;
+        }
+
+        .reset-btn {
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+
+        .reset-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.03);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column-reverse;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-info">
+                <span class="badge-course">Semana 1 - Administración de Base de Datos</span>
+                <h1>Características y Tipos de Ambientes de Base de Datos<br><small style="font-size: 1.1rem; color: var(--text-muted);">De los fundamentos conceptuales a las tecnologías modernas</small></h1>
+            </div>
+            <div class="header-logo">
+                <img src="logo.png" alt="IESTP San Ignacio de Loyola - Junín">
+            </div>
+        </header>
+
+        <!-- Panel de Datos -->
+        <div class="info-panel">
+            <div class="info-group">
+                <h4>Docente</h4>
+                <p>Especialista en Tecnología. César Augusto Figueroa Condor</p>
+            </div>
+            <div class="info-group">
+                <h4>Grupo: Next Generation</h4>
+                <ul>
+                    <li>Huaynate Pomachagua Anghelo</li>
+                    <li>Tinoco Espinoza Pamela</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Banner de la Consigna -->
+        <div class="task-banner">
+            <strong>Logro de la sesión:</strong> Describe las características de la base de datos y sus sistemas de administración mediante la elaboración de un organizador visual interactivo, identificando las arquitecturas, tipos y desarrollo tecnológico de los sistemas de BD para comprender sus requerimientos en entornos de información actuales.
+        </div>
+
+        <!-- Menú de Navegación -->
+        <nav>
+            <button class="tab-btn active" onclick="openTab(event, 'caracteristicas')">1. Características BD/SGBD</button>
+            <button class="tab-btn" onclick="openTab(event, 'tipos')">2. Tipos de BD</button>
+            <button class="tab-btn" onclick="openTab(event, 'arquitecturas')">3. Arquitecturas</button>
+            <button class="tab-btn" onclick="openTab(event, 'desarrollo')">4. Desarrollo Tecnológico</button>
+            <button class="tab-btn" onclick="openTab(event, 'requerimientos')">5. Entornos Actuales</button>
+            <button class="tab-btn" onclick="openTab(event, 'quiz')">6. Evaluador</button>
+        </nav>
+
+        <!-- Sección 1 -->
+        <section id="caracteristicas" class="section active">
+            <h2 class="section-title">1. Características de la BD y Sistemas de Administración (SGBD)</h2>
+            <p class="section-desc">Principios fundamentales que diferencian un SGBD moderno de un almacenamiento en archivos simples.</p>
+
+            <div class="interactive-diagram-container">
+                <div class="diagram-title">Diagrama Interactivo: Propiedades ACID en SGBD (Pasa el cursor / haz clic en cada bloque)</div>
+                <svg class="diagram-svg" viewBox="0 0 600 120">
+                    <g class="interactive-node" onclick="alert('Atomicidad: O se ejecutan todas las operaciones de la transacción o no se ejecuta ninguna.')">
+                        <rect x="10" y="20" width="130" height="80" rx="10" fill="#2563eb" />
+                        <text x="75" y="65" fill="#fff" text-anchor="middle" font-weight="bold">ATOMICIDAD</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('Consistencia: La base de datos pasa de un estado válido a otro estado válido respetando las reglas.')">
+                        <rect x="155" y="20" width="130" height="80" rx="10" fill="#06b6d4" />
+                        <text x="220" y="65" fill="#fff" text-anchor="middle" font-weight="bold">CONSISTENCIA</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('Aislamiento: Las transacciones concurrentes no interfieren entre sí de forma destructiva.')">
+                        <rect x="300" y="20" width="130" height="80" rx="10" fill="#8b5cf6" />
+                        <text x="365" y="65" fill="#fff" text-anchor="middle" font-weight="bold">AISLAMIENTO</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('Durabilidad: Una vez confirmada la transacción (COMMIT), los datos persisten aún ante fallos de energía.')">
+                        <rect x="445" y="20" width="130" height="80" rx="10" fill="#ec4899" />
+                        <text x="510" y="65" fill="#fff" text-anchor="middle" font-weight="bold">DURABILIDAD</text>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="visual-organizer">
+                <div class="card-node">
+                    <h3>Independencia de Datos</h3>
+                    <p>Los programas no necesitan cambiar si se modifica el medio físico donde se almacenan los datos en disco.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Acceso Concurrente</h3>
+                    <p>Soporte para miles de usuarios realizando operaciones de lectura y escritura simultáneamente sin bloquearse.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Integridad y Seguridad</h3>
+                    <p>Mecanismos de validación (llaves primarias/foráneas) y políticas estrictas de control de usuarios.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Abstracción de Datos</h3>
+                    <p>Oculta la complejidad técnica del hardware al usuario mediante múltiples capas de visualización.</p>
+                </div>
+            </div>
+
+            <div class="example-box">
+                <h4>📌 Ejemplo Práctico: Transferencia Bancaria (ACID)</h4>
+                <p>Al transferir S/ 200 de la Cuenta A a la Cuenta B, el SGBD descuenta de A y suma a B. Si ocurre un apagón a mitad del proceso, la <b>Atomicidad</b> realiza un <i>ROLLBACK</i> cancelando la operación para evitar que el dinero desaparezca.</p>
+                <code>START TRANSACTION;<br>UPDATE cuenta SET saldo = saldo - 200 WHERE id = 'A';<br>UPDATE cuenta SET saldo = saldo + 200 WHERE id = 'B';<br>COMMIT;</code>
+            </div>
+        </section>
+
+        <!-- Sección 2 -->
+        <section id="tipos" class="section">
+            <h2 class="section-title">2. Clasificación y Tipos de Bases de Datos</h2>
+            <p class="section-desc">Las bases de datos se categorizan según su modelo de datos, su flexibilidad de esquema y su arquitectura de ubicación.</p>
+
+            <div class="interactive-diagram-container">
+                <div class="diagram-title">Ecosistema NoSQL: Haz clic en cada categoría para ver su caso de uso típico</div>
+                <svg class="diagram-svg" viewBox="0 0 600 120">
+                    <g class="interactive-node" onclick="alert('Documentales (Ej: MongoDB, CouchDB): Almacenan datos en JSON/BSON. Ideales para comercio electrónico y catálogos.')">
+                        <rect x="10" y="20" width="130" height="80" rx="10" fill="#10b981" />
+                        <text x="75" y="65" fill="#fff" text-anchor="middle" font-weight="bold">Documentales</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('Clave-Valor (Ej: Redis, DynamoDB): Alta velocidad de respuesta. Usadas para caché de sesiones de usuario.')">
+                        <rect x="155" y="20" width="130" height="80" rx="10" fill="#f97316" />
+                        <text x="220" y="65" fill="#fff" text-anchor="middle" font-weight="bold">Clave-Valor</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('Orientadas a Grafos (Ej: Neo4j): Almacenan nodos y relaciones. Ideales para redes sociales y detección de fraudes.')">
+                        <rect x="300" y="20" width="130" height="80" rx="10" fill="#8b5cf6" />
+                        <text x="365" y="65" fill="#fff" text-anchor="middle" font-weight="bold">Grafos</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('Columnares (Ej: Cassandra, HBase): Diseñadas para consultas analíticas masivas y procesamiento Big Data.')">
+                        <rect x="445" y="20" width="130" height="80" rx="10" fill="#06b6d4" />
+                        <text x="510" y="65" fill="#fff" text-anchor="middle" font-weight="bold">Columnares</text>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="visual-organizer">
+                <div class="card-node">
+                    <h3>Bases Relacionales (SQL)</h3>
+                    <p>Utilizan esquemas rígidos basados en tablas interconectadas por claves (FK/PK). Ejemplos: PostgreSQL, Oracle, MySQL, SQL Server.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Bases No Relacionales (NoSQL)</h3>
+                    <p>Soportan datos no estructurados y esquemas flexibles con alta capacidad de horizontalidad elástica.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Bases en la Nube (Cloud DB)</h3>
+                    <p>Servicios totalmente gestionados (Serverless/PaaS) como Amazon DynamoDB, Google Cloud Spanner o Azure Cosmos DB.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Bases En Memoria (In-Memory)</h3>
+                    <p>Almacenan registros directamente en la memoria RAM principal para tiempos de respuesta en microsegundos (Ej: Redis, Memcached).</p>
+                </div>
+            </div>
+
+            <div class="example-box">
+                <h4>📌 Clasificación del Lenguaje SQL en SGBD Relacionales</h4>
+                <p>El estándar SQL se divide en sublenguajes especializados según la función que realizan:</p>
+                <ul>
+                    <li><b>DDL (Data Definition Language):</b> Define estructuras. <code>CREATE TABLE, ALTER TABLE, DROP TABLE</code></li>
+                    <li><b>DML (Data Manipulation Language):</b> Gestiona registros. <code>INSERT, UPDATE, DELETE</code></li>
+                    <li><b>DQL (Data Query Language):</b> Consulta datos. <code>SELECT ... WHERE ... JOIN</code></li>
+                    <li><b>DCL (Data Control Language):</b> Gestiona seguridad y permisos. <code>GRANT, REVOKE</code></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Sección 3 -->
+        <section id="arquitecturas" class="section">
+            <h2 class="section-title">3. Arquitecturas de Sistemas de Bases de Datos</h2>
+            <p class="section-desc">Formas de estructurar los componentes del sistema y la distribución de niveles de datos.</p>
+
+            <div class="interactive-diagram-container">
+                <div class="diagram-title">Diagrama Interactivo: Arquitectura ANSI/SPARC (Haz clic en un nivel)</div>
+                <svg class="diagram-svg" viewBox="0 0 600 180">
+                    <g class="interactive-node" onclick="alert('Nivel Externo / Vistas: Es la forma en que cada usuario específico visualiza los datos según sus permisos.')">
+                        <rect x="50" y="15" width="500" height="40" rx="6" fill="#06b6d4" />
+                        <text x="300" y="40" fill="#0f172a" text-anchor="middle" font-weight="bold">Nivel Externo (Vistas del Usuario / App)</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('Nivel Conceptual: Define la estructura lógica completa de la BD (tablas, entidades, relaciones, restricciones).')">
+                        <rect x="50" y="70" width="500" height="40" rx="6" fill="#2563eb" />
+                        <text x="300" y="95" fill="#fff" text-anchor="middle" font-weight="bold">Nivel Conceptual (Estructura Lógica y Tablas)</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('Nivel Interno / Físico: Describe cómo se almacenan físicamente los datos en el disco duro o memoria SSD.')">
+                        <rect x="50" y="125" width="500" height="40" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                        <text x="300" y="150" fill="#fff" text-anchor="middle" font-weight="bold">Nivel Interno (Almacenamiento Físico en Disco)</text>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="visual-organizer">
+                <div class="card-node">
+                    <h3>Arquitectura Centralizada</h3>
+                    <p>Un solo servidor alberga tanto el motor de la base de datos como las peticiones directas de procesamiento.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Cliente - Servidor (2 Capas)</h3>
+                    <p>La aplicación cliente procesa la interfaz visual y el servidor gestiona el motor de base de datos SQL.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Arquitectura N-Capas (Web)</h3>
+                    <p>Separa la interfaz de usuario, la lógica de negocio (servidor web/API) y la capa de base de datos.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Arquitectura Distribuida</h3>
+                    <p>La base de datos se fragmenta y replica en servidores ubicados en distintos lugares geográficos de forma transparente.</p>
+                </div>
+            </div>
+
+            <div class="example-box">
+                <h4>📌 Ejemplo Práctico: Vista Personalizada en ANSI/SPARC</h4>
+                <p>En un sistema académico, el alumno solo ve sus notas (Nivel Externo), pero la base de datos almacena la tabla completa de estudiantes con matrículas y pagos (Nivel Conceptual).</p>
+                <code>CREATE VIEW vista_notas_alumno AS<br>SELECT nombre_curso, nota_final FROM calificaciones WHERE alumno_id = 101;</code>
+            </div>
+        </section>
+
+        <!-- Sección 4 -->
+        <section id="desarrollo" class="section">
+            <h2 class="section-title">4. Desarrollo Tecnológico e Histórico</h2>
+            <p class="section-desc">Evolución técnica desde el almacenamiento en cintas magnéticas hasta bases de datos distribuidas con IA.</p>
+
+            <div class="interactive-diagram-container">
+                <div class="diagram-title">Línea del Tiempo Interactiva de los Sistemas de BD</div>
+                <svg class="diagram-svg" viewBox="0 0 600 100">
+                    <line x1="40" y1="50" x2="560" y2="50" stroke="#94a3b8" stroke-width="4"/>
+                    
+                    <g class="interactive-node" onclick="alert('Años 50/60: Archivos Planos Secuenciales en cintas. Problemas de redundancia y aislamiento.')">
+                        <circle cx="60" cy="50" r="18" fill="#ec4899" />
+                        <text x="60" y="88" fill="#cbd5e1" font-size="12" text-anchor="middle">1960 Archivos</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('Años 70: Modelos Jerárquico (IBM IMS) y en Red. Estructuras rígidas basadas en punteros.')">
+                        <circle cx="220" cy="50" r="18" fill="#8b5cf6" />
+                        <text x="220" y="88" fill="#cbd5e1" font-size="12" text-anchor="middle">1970 Jerárquico</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('Años 80/90: Modelo Relacional y SQL (Oracle, MySQL, Postgres). Estandarización del mercado.')">
+                        <circle cx="380" cy="50" r="18" fill="#2563eb" />
+                        <text x="380" y="88" fill="#cbd5e1" font-size="12" text-anchor="middle">1980 Relacional</text>
+                    </g>
+                    <g class="interactive-node" onclick="alert('2000+: Era NoSQL, Big Data e Inteligencia Artificial (MongoDB, Redis, Vector Databases, Cloud Native).')">
+                        <circle cx="540" cy="50" r="18" fill="#06b6d4" />
+                        <text x="540" y="88" fill="#cbd5e1" font-size="12" text-anchor="middle">2000+ NoSQL/IA</text>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="visual-organizer">
+                <div class="card-node">
+                    <h3>Bases de Datos Relacionales (RDBMS)</h3>
+                    <p>Organizadas en esquemas estrictos de tablas, filas y columnas interconectadas mediante llaves.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Bases de Datos NoSQL</h3>
+                    <p>Libres de esquema. Optimizadas para almacenar documentos JSON, clave-valor o grafos a gran escala.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Bases Vectoriales (Vector DB)</h3>
+                    <p>Especializadas en almacenar embeddings e índices para búsquedas semánticas y modelos de Inteligencia Artificial (ej. Pinecone, ChromaDB).</p>
+                </div>
+            </div>
+
+            <div class="example-box">
+                <h4>📌 Ejemplo Práctico: Comparativa tecnológica de almacenamiento</h4>
+                <p><b>SQL (Relacional):</b> Estructura rígida en tablas para transacciones financieras precisas (Ejemplo: PostgreSQL).</p>
+                <p><b>NoSQL (Documentos):</b> Estructura flexible en JSON ideal para redes sociales o catálogos dinámicos (Ejemplo: MongoDB):</p>
+                <code>{ "usuario": "pamela_t", "publicacion": "Organizador visual completado", "likes": 45 }</code>
+            </div>
+        </section>
+
+        <!-- Sección 5 -->
+        <section id="requerimientos" class="section">
+            <h2 class="section-title">5. Requerimientos en Entornos Actuales</h2>
+            <p class="section-desc">Exigencias operativas de las empresas modernas en la era de la inteligencia artificial y el Internet de las Cosas (IoT).</p>
+
+            <div class="visual-organizer">
+                <div class="card-node">
+                    <h3>Alta Disponibilidad</h3>
+                    <p>Operación continua 24/7/365 con tiempo de inactividad cercano a cero mediante clusters y replicación.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Escalabilidad Elástica</h3>
+                    <p>Capacidad de aumentar recursos de cómputo y almacenamiento automáticamente durante picos de tráfico.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Procesamiento Big Data</h3>
+                    <p>Capacidad de procesar volumen, velocidad y variedad masiva de datos estructurados y no estructurados.</p>
+                </div>
+                <div class="card-node">
+                    <h3>Seguridad y Resiliencia</h3>
+                    <p>Encriptación end-to-end, copias de seguridad continuas y cumplimiento de estándares internacionales (GDPR, ISO 27001).</p>
+                </div>
+            </div>
+
+            <div class="example-box">
+                <h4>📌 Ejemplo Práctico: Entorno Real (Plataformas de Streaming como Netflix)</h4>
+                <p>Netflix utiliza bases de datos NoSQL distribuidas globalmente (como Cassandra) para procesar millones de reproducciones simultáneas sin caídas de servicio, escalando sus servidores elásticamente en la nube según la demanda horaria.</p>
+            </div>
+        </section>
+
+        <!-- Sección 6: Evaluador -->
+        <section id="quiz" class="section">
+            <h2 class="section-title">6. Evaluador de Conocimientos</h2>
+            <p class="section-desc">Responde a las 5 preguntas teóricas para obtener tu nota académica calculada automáticamente.</p>
+
+            <!-- Pregunta 1 -->
+            <div class="quiz-card" id="q-box-1">
+                <p>1. ¿Qué propiedad ACID garantiza que una transacción confirmada persista permanentemente en el sistema incluso ante fallos de energía?</p>
+                <button class="quiz-option" onclick="checkQuestion(1, this, false)">Atomicidad</button>
+                <button class="quiz-option" onclick="checkQuestion(1, this, false)">Aislamiento</button>
+                <button class="quiz-option" onclick="checkQuestion(1, this, true)">Durabilidad</button>
+                <button class="quiz-option" onclick="checkQuestion(1, this, false)">Consistencia</button>
+                <div id="fb-1" class="feedback"></div>
+            </div>
+
+            <!-- Pregunta 2 -->
+            <div class="quiz-card" id="q-box-2">
+                <p>2. ¿Qué tipo de base de datos NoSQL está optimizada para redes de relaciones (como personas en redes sociales o detección de fraudes)?</p>
+                <button class="quiz-option" onclick="checkQuestion(2, this, false)">Documental</button>
+                <button class="quiz-option" onclick="checkQuestion(2, this, true)">Orientada a Grafos</button>
+                <button class="quiz-option" onclick="checkQuestion(2, this, false)">Clave-Valor</button>
+                <button class="quiz-option" onclick="checkQuestion(2, this, false)">Columnar</button>
+                <div id="fb-2" class="feedback"></div>
+            </div>
+
+            <!-- Pregunta 3 -->
+            <div class="quiz-card" id="q-box-3">
+                <p>3. En la arquitectura ANSI/SPARC, ¿en qué nivel se definen las tablas, entidades y relaciones lógicas globales?</p>
+                <button class="quiz-option" onclick="checkQuestion(3, this, false)">Nivel Externo</button>
+                <button class="quiz-option" onclick="checkQuestion(3, this, true)">Nivel Conceptual</button>
+                <button class="quiz-option" onclick="checkQuestion(3, this, false)">Nivel Interno / Físico</button>
+                <button class="quiz-option" onclick="checkQuestion(3, this, false)">Nivel de Hardware</button>
+                <div id="fb-3" class="feedback"></div>
+            </div>
+
+            <!-- Pregunta 4 -->
+            <div class="quiz-card" id="q-box-4">
+                <p>4. Comandos de SQL como <code>CREATE TABLE</code> y <code>ALTER TABLE</code> pertenecen a la categoría:</p>
+                <button class="quiz-option" onclick="checkQuestion(4, this, true)">DDL (Data Definition Language)</button>
+                <button class="quiz-option" onclick="checkQuestion(4, this, false)">DML (Data Manipulation Language)</button>
+                <button class="quiz-option" onclick="checkQuestion(4, this, false)">DCL (Data Control Language)</button>
+                <button class="quiz-option" onclick="checkQuestion(4, this, false)">DQL (Data Query Language)</button>
+                <div id="fb-4" class="feedback"></div>
+            </div>
+
+            <!-- Pregunta 5 -->
+            <div class="quiz-card" id="q-box-5">
+                <p>5. ¿Qué tecnología de bases de datos ha tomado fuerza recientemente para almacenar vectores e índices requeridos por Inteligencia Artificial?</p>
+                <button class="quiz-option" onclick="checkQuestion(5, this, false)">Bases Jerárquicas</button>
+                <button class="quiz-option" onclick="checkQuestion(5, this, false)">Archivos Planos</button>
+                <button class="quiz-option" onclick="checkQuestion(5, this, true)">Vector Databases (Bases Vectoriales)</button>
+                <button class="quiz-option" onclick="checkQuestion(5, this, false)">Bases en Cintas Magnéticas</button>
+                <div id="fb-5" class="feedback"></div>
+            </div>
+
+            <!-- Tablero de Nota Final -->
+            <div id="score-board" class="score-board">
+                <h3>Resultados de la Evaluación</h3>
+                <p id="score-status" style="font-size: 1.1rem; color: var(--text-light);"></p>
+                <div id="final-score" class="score-number">00 / 20</div>
+                <p id="score-msg" style="color: var(--text-muted); font-size: 0.95rem;"></p>
+                <button class="reset-btn" onclick="resetQuiz()">Volver a intentar el examen</button>
+            </div>
+        </section>
+
+        <footer>
+            <p>IESTP San Ignacio de Loyola - Junín | Administración de Base de Datos</p>
+        </footer>
+    </div>
+
+    <script>
+        function openTab(evt, tabName) {
+            const sections = document.querySelectorAll('.section');
+            const buttons = document.querySelectorAll('.tab-btn');
+
+            sections.forEach(sec => sec.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        let totalQuestions = 5;
+        let answeredQuestions = 0;
+        let correctCount = 0;
+
+        function checkQuestion(qId, btn, isCorrect) {
+            const fb = document.getElementById(`fb-${qId}`);
+            const qBox = document.getElementById(`q-box-${qId}`);
+            const options = qBox.querySelectorAll('.quiz-option');
+
+            options.forEach(opt => opt.disabled = true);
+
+            if (isCorrect) {
+                btn.style.backgroundColor = 'rgba(34, 197, 94, 0.2)';
+                btn.style.borderColor = '#22c55e';
+                fb.style.color = '#22c55e';
+                fb.innerHTML = '🎉 ¡Felicitaciones! Respuesta correcta.';
+                correctCount++;
+            } else {
+                btn.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
+                btn.style.borderColor = '#ef4444';
+                fb.style.color = '#ef4444';
+                fb.innerHTML = '❌ Respuesta incorrecta. Vuelve a intentarlo en tu próximo intento.';
+            }
+
+            answeredQuestions++;
+
+            if (answeredQuestions === totalQuestions) {
+                showFinalScore();
+            }
+        }
+
+        function showFinalScore() {
+            const scoreBoard = document.getElementById('score-board');
+            const scoreNum = document.getElementById('final-score');
+            const scoreStatus = document.getElementById('score-status');
+            const scoreMsg = document.getElementById('score-msg');
+
+            let note = (correctCount / totalQuestions) * 20;
+
+            scoreBoard.style.display = 'block';
+            scoreNum.innerHTML = `${note.toFixed(0)} / 20`;
+
+            if (note >= 14) {
+                scoreStatus.innerHTML = '🏆 ¡Excelente Desempeño Académico!';
+                scoreMsg.innerHTML = `Respondiste correctamente ${correctCount} de ${totalQuestions} preguntas. ¡El grupo Next Generation ha demostrado un excelente dominio en Administración de Bases de Datos!`;
+            } else {
+                scoreStatus.innerHTML = '⚠️ Se requiere repaso conceptual';
+                scoreMsg.innerHTML = `Obtuviste ${correctCount} de ${totalQuestions} correctas. Les recomendamos repasar los temas de las pestañas anteriores y volver a intentar la prueba.`;
+            }
+
+            scoreBoard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            answeredQuestions = 0;
+            correctCount = 0;
+
+            document.getElementById('score-board').style.display = 'none';
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                const fb = document.getElementById(`fb-${i}`);
+                const qBox = document.getElementById(`q-box-${i}`);
+                const options = qBox.querySelectorAll('.quiz-option');
+
+                fb.innerHTML = '';
+                options.forEach(opt => {
+                    opt.disabled = false;
+                    opt.style.backgroundColor = 'var(--card-bg)';
+                    opt.style.borderColor = 'var(--border-color)';
+                });
+            }
+        }
+    </script>
+</body>
+</html>
